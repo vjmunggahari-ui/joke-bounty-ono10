@@ -41,6 +41,21 @@ def main() -> None:
     with open(path, "r", encoding="utf-8") as fh:
         written = fh.read()
     assert written == line + "\n", "written entry does not match the line"
+    # Read-back structural checks on what actually landed on disk:
+    # exactly one trailing newline (no blank lines), the two numbers
+    # appear in escalation order before the punchline, and the final
+    # word is the punchline word itself.
+    assert written.endswith("\n") and not written.endswith("\n\n"), (
+        "entry.txt must end with exactly one newline"
+    )
+    assert "\t" not in written and "\r" not in written, "no tabs or CRs"
+    body = written[:-1]
+    assert body.index("Three years") < body.index("8,412") < body.index(
+        "emergency muffin"
+    ), "duration, points balance, then punchline -- in that order"
+    assert body.rstrip(".").split()[-1] == "muffin", (
+        "final word must be the punchline word"
+    )
 
 
 if __name__ == "__main__":
